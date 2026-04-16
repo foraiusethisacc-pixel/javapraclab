@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Practice Assignments</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #20232e;
+    --border: #2e3245;
+    --accent: #4f8cff;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --yellow: #facc15;
+    --red: #f87171;
+    --orange: #fb923c;
+    --text: #e2e8f0;
+    --muted: #8892a4;
+    --code-bg: #12141c;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.6; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+  nav h1 { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; margin-right: 4px; }
+  #searchInput { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 12px; color: var(--text); font-size: 13px; outline: none; }
+  #searchInput:focus { border-color: var(--accent); }
+  .nav-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 7px 13px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .nav-btn:hover { background: var(--border); }
+  .nav-btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-btn.accent:hover { opacity: 0.88; }
+
+  /* SIDEBAR */
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; }
+  #sidebar { position: fixed; left: -320px; top: 0; bottom: 0; width: 300px; background: var(--surface); border-right: 1px solid var(--border); z-index: 201; transition: left .22s ease; overflow-y: auto; padding: 16px; }
+  #sidebar.open { left: 0; }
+  #sidebar h2 { font-size: 14px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  #sidebar ul { list-style: none; }
+  #sidebar ul li a { display: block; padding: 7px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 13px; }
+  #sidebar ul li a:hover { background: var(--card); color: var(--accent); }
+  #sidebarClose { float: right; background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+  /* MAIN */
+  main { max-width: 860px; margin: 0 auto; padding: 20px 14px 60px; }
+  .q-count { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+  /* ACCORDION */
+  .q-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .q-item.hidden { display: none; }
+  .q-header { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; user-select: none; }
+  .q-header:hover { background: rgba(79,140,255,0.06); }
+  .q-num { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; min-width: 26px; height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+  .q-title { flex: 1; font-weight: 600; font-size: 14px; }
+  .q-arrow { color: var(--muted); font-size: 13px; transition: transform .18s; }
+  .q-item.active .q-arrow { transform: rotate(90deg); }
+  .q-body { display: none; padding: 0 16px 18px; border-top: 1px solid var(--border); }
+  .q-item.active .q-body { display: block; }
+
+  /* SECTIONS */
+  .section { margin-top: 16px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .section-label.aim { color: var(--accent); }
+  .section-label.theory { color: var(--yellow); }
+  .section-label.concepts { color: #38bdf8; }
+  .section-label.conclusion { color: var(--green); }
+  .section-label.code { color: #ff7eb6; }
+  .section-label.explain { color: #a78bfa; }
+  .section-label.review { color: var(--orange); }
+
+  .aim-text { color: var(--text); font-size: 14px; }
+  .theory-list { list-style: none; padding: 0; }
+  .theory-list li { padding: 4px 0 4px 16px; position: relative; font-size: 13.5px; color: var(--text); }
+  .theory-list li::before { content: "▸"; position: absolute; left: 0; color: var(--yellow); }
+  .conclusion-text { color: var(--text); font-size: 13.5px; }
+
+  /* CONCEPTS */
+  .concept-block { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .concept-title { background: rgba(56,189,248,0.08); border-bottom: 1px solid var(--border); padding: 7px 14px; font-size: 12px; font-weight: 700; color: #38bdf8; letter-spacing: .04em; }
+  .concept-list { list-style: none; padding: 8px 0 8px 0; }
+  .concept-list li { padding: 3px 14px 3px 30px; position: relative; font-size: 13px; color: var(--text); }
+  .concept-list li::before { content: "●"; position: absolute; left: 14px; color: #38bdf8; font-size: 9px; top: 6px; }
+
+  /* CODE REVIEW */
+  .review-box { background: #1a1208; border: 1px solid #4b3000; border-radius: var(--radius); padding: 12px 14px; font-size: 13px; }
+  .review-box .rv-strength { color: var(--green); font-weight: 700; margin-bottom: 4px; }
+  .review-box .rv-issue { color: var(--orange); font-weight: 700; margin: 8px 0 4px; }
+  .review-box .rv-fix { color: var(--red); font-weight: 700; margin: 8px 0 4px; }
+  .review-box ul { list-style: none; padding-left: 8px; }
+  .review-box ul li { padding: 2px 0 2px 16px; position: relative; }
+  .review-box ul li::before { content: "•"; position: absolute; left: 0; }
+  .review-box ul.ok li::before { color: var(--green); }
+  .review-box ul.warn li::before { color: var(--orange); }
+  .review-box .rv-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 5px; padding: 8px 12px; font-family: 'Consolas','Courier New',monospace; font-size: 12px; color: #c9d1d9; margin: 6px 0; white-space: pre; overflow-x: auto; }
+
+  /* CODE BLOCKS */
+  .code-wrap { position: relative; margin-top: 6px; }
+  .code-wrap pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font-family: 'Consolas','Courier New',monospace; font-size: 13px; color: #c9d1d9; line-height: 1.55; white-space: pre; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--card); border: 1px solid var(--border); color: var(--muted); border-radius: 5px; padding: 4px 10px; font-size: 11px; cursor: pointer; }
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  @media(max-width:600px){ nav { flex-wrap: wrap; } nav h1 { width: 100%; } #searchInput { order: 3; } }
+</style>
+</head>
+<body>
+
+<div id="overlay" onclick="closeSidebar()"></div>
+<div id="sidebar">
+  <button id="sidebarClose" onclick="closeSidebar()">&#x2715;</button>
+  <h2>All Questions</h2>
+  <ul id="sidebarList"></ul>
+</div>
+
+<nav>
+  <h1>&#x2615; Java Practice</h1>
+  <button class="nav-btn" onclick="openSidebar()">&#x2630; Questions</button>
+  <input id="searchInput" type="search" placeholder="Search questions&hellip;" oninput="filterQuestions(this.value)">
+  <button class="nav-btn accent" onclick="downloadAll()">&#x2B07; Download All</button>
+</nav>
+
+<main>
+  <p class="q-count" id="qCount">25 questions</p>
+  <div id="questionList"></div>
+</main>
+<div id="questionList">
+<div class="q-item" id="q0">
+  <div class="q-header" onclick="toggle(0)">
+    <span class="q-num">1</span>
+    <span class="q-title">Student Marks Array – Average &amp; Grade</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Store marks of 5 students in an array and calculate the average and grade using if-else conditions.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Arrays in Java</div><ul class="concept-list"><li>An array is a fixed-size, ordered collection of elements of the same data type.</li><li>Java arrays are declared as: int[] arr = new int[5]; and stored at contiguous memory.</li><li>Array indexing starts at 0; the last valid index is arr.length - 1.</li><li>Arrays are objects in Java; arr.length gives the number of elements.</li><li>Multi-dimensional arrays are supported: int[][] matrix = new int[3][3];</li><li>Array elements are automatically initialized (0 for int, null for objects).</li><li>Inline initialization: int[] marks = {85, 90, 72}; allocates and fills in one step.</li><li>Arrays are passed by reference in Java; modifications inside methods affect the original.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Loops &amp; Arithmetic</div><ul class="concept-list"><li>The for loop syntax: for(int i = 0; i &lt; n; i++) iterates from index 0 to n-1.</li><li>Sum accumulation pattern: sum += arr[i]; adds each element to a running total.</li><li>Average = total sum / number of elements; use (double) cast to avoid integer division.</li><li>Integer division truncates the decimal: 7/2 = 3, not 3.5; cast to double for accuracy.</li><li>The for-each loop (for(int x : arr)) is cleaner when the index is not needed.</li><li>Loop invariant: after iteration i, sum holds the total of elements 0 to i.</li><li>Time complexity of a single-pass loop is O(n) — linear in the number of elements.</li><li>Compound assignment operators (+=, -=, *=) are shorthand for common arithmetic patterns.</li></ul></div><div class="concept-block"><div class="concept-title">📌 if-else Ladder &amp; Grade Logic</div><ul class="concept-list"><li>An if-else ladder evaluates conditions top-to-bottom and executes the first true branch.</li><li>Always check the highest range first (&gt;=90 for A) to avoid incorrect grade assignment.</li><li>String variables in Java store sequences of Unicode characters and are immutable.</li><li>Grade boundaries: A(90+), B(75+), C(60+), D(45+), F(&lt;45) — exam-standard grading.</li><li>The else branch at the end acts as a default — it runs when no prior condition is true.</li><li>Nested if-else can be replaced with switch for fixed values but not for range checks.</li><li>System.out.println() writes a line followed by a newline to standard output.</li><li>String concatenation with + converts numeric values to String automatically.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program demonstrates array declaration, traversal using loops, arithmetic operations for average calculation, and conditional logic using if-else for grade determination — fundamental building blocks of Java programming.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code0">public class StudentMarks {
+    public static void main(String[] args) {
+        int[] marks = {85, 90, 72, 68, 95};
+        int sum = 0;
+        for (int i = 0; i &lt; marks.length; i++) {
+            sum += marks[i];
+        }
+        double avg = (double) sum / marks.length;
+        String grade;
+        if (avg &gt;= 90) grade = &quot;A&quot;;
+        else if (avg &gt;= 75) grade = &quot;B&quot;;
+        else if (avg &gt;= 60) grade = &quot;C&quot;;
+        else if (avg &gt;= 45) grade = &quot;D&quot;;
+        else grade = &quot;F&quot;;
+        System.out.println(&quot;Average: &quot; + avg);
+        System.out.println(&quot;Grade: &quot; + grade);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code0', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp0">public class StudentMarks {
+    public static void main(String[] args) {
+        // Array of marks for 5 students (fixed values)
+        int[] marks = {85, 90, 72, 68, 95};
+        int sum = 0;
+
+        // Loop through each mark and add to sum
+        for (int i = 0; i &lt; marks.length; i++) {
+            sum += marks[i]; // Accumulate total
+        }
+
+        // Cast to double for accurate decimal average
+        double avg = (double) sum / marks.length;
+
+        String grade;
+        // if-else ladder: check highest condition first
+        if (avg &gt;= 90) grade = &quot;A&quot;;
+        else if (avg &gt;= 75) grade = &quot;B&quot;;
+        else if (avg &gt;= 60) grade = &quot;C&quot;;
+        else if (avg &gt;= 45) grade = &quot;D&quot;;
+        else grade = &quot;F&quot;; // Below 45 = Fail
+
+        System.out.println(&quot;Average: &quot; + avg);
+        System.out.println(&quot;Grade: &quot; + grade);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp0', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q1">
+  <div class="q-header" onclick="toggle(1)">
+    <span class="q-num">2</span>
+    <span class="q-title">Employee Salary Management System</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Develop a system demonstrating data types, variables, operators, arrays, and control structures for managing employee salaries.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Data Types &amp; Variables</div><ul class="concept-list"><li>Java has 8 primitive types: byte, short, int, long, float, double, char, boolean.</li><li>double is 64-bit and preferred for monetary values over float (32-bit, less precise).</li><li>Variables must be declared with a type before use: double salary;</li><li>String is not a primitive; it is a reference type (class) from java.lang package.</li><li>Named constants use the final keyword: final double HRA_RATE = 0.20;</li><li>Local variables inside methods have no default value and must be initialized before use.</li><li>Instance variables (class-level) are auto-initialized: int → 0, double → 0.0, boolean → false.</li><li>Type casting converts one type to another: (int) 3.7 yields 3 (truncation, not rounding).</li></ul></div><div class="concept-block"><div class="concept-title">📌 Arithmetic Operators &amp; Salary Calculation</div><ul class="concept-list"><li>Arithmetic operators: + (add), - (subtract), * (multiply), / (divide), % (modulus).</li><li>HRA (House Rent Allowance) is computed as basic * 0.20 (20% of basic salary).</li><li>DA (Dearness Allowance) is computed as basic * 0.50 (50% of basic salary).</li><li>Gross salary = basic + HRA + DA; net salary = gross - deductions.</li><li>Deductions (PF, tax) are typically a percentage of gross: gross * 0.10.</li><li>Operator precedence: * and / evaluated before + and -; use parentheses to control order.</li><li>Compound assignment (+=, *=) shortens repetitive arithmetic expressions.</li><li>Floating-point arithmetic may introduce tiny precision errors; BigDecimal is used for exact finance.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Arrays &amp; Control Flow</div><ul class="concept-list"><li>Parallel arrays use the same index to relate data: names[i] corresponds to basic[i].</li><li>String[] stores employee names; double[] stores numeric salary values.</li><li>The for loop iterates from i=0 to names.length-1 processing all employees.</li><li>Control structures (if-else, for) direct program flow based on conditions or counts.</li><li>Array length is fixed at creation; ArrayList is used when size must grow dynamically.</li><li>String concatenation with + inside println builds readable output lines.</li><li>Loop variable i must stay within 0..length-1; exceeding it causes ArrayIndexOutOfBoundsException.</li><li>Nested loops are useful for 2D data; a single loop suffices for parallel 1D arrays.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program integrates data types, variables, arithmetic operators, arrays, and control structures to simulate a real-world salary management system, demonstrating core procedural Java concepts.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code1">public class EmployeeSalary {
+    public static void main(String[] args) {
+        String[] names = {&quot;Alice&quot;, &quot;Bob&quot;, &quot;Charlie&quot;};
+        double[] basic = {30000, 45000, 60000};
+        for (int i = 0; i &lt; names.length; i++) {
+            double hra = basic[i] * 0.20;
+            double da  = basic[i] * 0.50;
+            double gross = basic[i] + hra + da;
+            double deduction = gross * 0.10;
+            double net = gross - deduction;
+            System.out.println(&quot;Employee: &quot; + names[i]);
+            System.out.println(&quot;  Basic: &quot; + basic[i] + &quot; | Gross: &quot; + gross + &quot; | Net: &quot; + net);
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code1', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp1">public class EmployeeSalary {
+    public static void main(String[] args) {
+        // Parallel arrays: index i represents the same employee in both arrays
+        String[] names = {&quot;Alice&quot;, &quot;Bob&quot;, &quot;Charlie&quot;};
+        double[] basic = {30000, 45000, 60000};
+
+        for (int i = 0; i &lt; names.length; i++) {
+            // HRA = 20% of basic salary
+            double hra = basic[i] * 0.20;
+            // DA  = 50% of basic salary
+            double da  = basic[i] * 0.50;
+            // Gross = sum of all pay components
+            double gross = basic[i] + hra + da;
+            // Deduction = 10% of gross (tax/PF)
+            double deduction = gross * 0.10;
+            // Net salary after deductions
+            double net = gross - deduction;
+
+            System.out.println(&quot;Employee: &quot; + names[i]);
+            System.out.println(&quot;  Basic: &quot; + basic[i] + &quot; | Gross: &quot; + gross + &quot; | Net: &quot; + net);
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp1', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q2">
+  <div class="q-header" onclick="toggle(2)">
+    <span class="q-num">3</span>
+    <span class="q-title">Even and Odd Count in Array</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Store numbers in an array and count how many are even and odd using a loop and conditional statement.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Modulus Operator &amp; Parity</div><ul class="concept-list"><li>The modulus operator % returns the remainder of integer division: 7 % 3 = 1.</li><li>A number n is even if n % 2 == 0 (no remainder when divided by 2).</li><li>A number n is odd if n % 2 != 0 (or n % 2 == 1 for positive integers).</li><li>Modulus works with negative numbers too: -7 % 2 = -1 in Java (sign follows dividend).</li><li>Parity checks are used in checksums, data validation, and binary encoding.</li><li>The modulus of a power of 2 can be replaced with bitwise AND: n &amp; 1 == 0 means even.</li><li>% has the same precedence as * and /, higher than + and -.</li><li>Modulus is also used for cyclic indexing: index = (index + 1) % arrayLength.</li></ul></div><div class="concept-block"><div class="concept-title">📌 for-each Loop &amp; Counters</div><ul class="concept-list"><li>The enhanced for loop (for-each) syntax: for(int n : numbers) iterates every element.</li><li>for-each eliminates explicit index management, reducing off-by-one errors.</li><li>Counter variables are initialized to 0 before the loop and incremented inside.</li><li>evenCount++ is shorthand for evenCount = evenCount + 1 (post-increment).</li><li>Counter-based classification is a fundamental data analysis pattern (frequency count).</li><li>Multiple counters can be maintained in a single loop for efficiency.</li><li>for-each cannot modify the array; use a traditional index-based loop if modification is needed.</li><li>Time complexity is O(n) since each element is visited exactly once.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program demonstrates array traversal, use of the modulus operator, and counter-based classification — essential techniques for data analysis in Java.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code2">public class EvenOddCount {
+    public static void main(String[] args) {
+        int[] numbers = {3, 8, 15, 22, 7, 14, 9, 6};
+        int evenCount = 0, oddCount = 0;
+        for (int n : numbers) {
+            if (n % 2 == 0) evenCount++;
+            else oddCount++;
+        }
+        System.out.println(&quot;Even count: &quot; + evenCount);
+        System.out.println(&quot;Odd count : &quot; + oddCount);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code2', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp2">public class EvenOddCount {
+    public static void main(String[] args) {
+        // Array of integers to classify
+        int[] numbers = {3, 8, 15, 22, 7, 14, 9, 6};
+        int evenCount = 0, oddCount = 0; // Counters start at 0
+
+        // for-each loop: 'n' takes each value from the array
+        for (int n : numbers) {
+            if (n % 2 == 0) evenCount++; // Remainder 0 → even
+            else oddCount++;              // Remainder 1 → odd
+        }
+
+        System.out.println(&quot;Even count: &quot; + evenCount);
+        System.out.println(&quot;Odd count : &quot; + oddCount);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp2', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q3">
+  <div class="q-header" onclick="toggle(3)">
+    <span class="q-num">4</span>
+    <span class="q-title">Calculator Using Switch-Case</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Design a simple calculator using switch-case that performs addition, subtraction, multiplication, and division.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 switch-case Statement</div><ul class="concept-list"><li>switch evaluates an expression and jumps to the matching case label.</li><li>Each case must end with break; to prevent fall-through to the next case.</li><li>The default case runs when no case label matches — similar to else in if-else.</li><li>switch works with int, char, String, and enum types in Java (not float/double).</li><li>Fall-through (omitting break) is occasionally intentional, e.g., grouping cases.</li><li>Java 14+ introduced switch expressions with -&gt; syntax eliminating break need.</li><li>switch is more readable than a long if-else chain for multiple discrete values.</li><li>Nested switch statements are allowed but reduce readability.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Scanner &amp; User Input</div><ul class="concept-list"><li>Scanner class (java.util.Scanner) reads input from System.in (keyboard) at runtime.</li><li>sc.nextDouble() reads the next token and parses it as a double value.</li><li>sc.next().charAt(0) reads a String token and extracts its first character.</li><li>Always close Scanner with sc.close() after use to release the system resource.</li><li>InputMismatchException is thrown if the user enters a non-numeric value for nextDouble().</li><li>System.out.print() (without ln) keeps the cursor on the same line as the prompt.</li><li>Reading char input: Scanner reads it as a String; charAt(0) extracts the char.</li><li>Multiple Scanner reads on System.in can cause buffering issues; manage carefully.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Division by Zero Handling</div><ul class="concept-list"><li>Integer division by zero throws ArithmeticException in Java.</li><li>Floating-point (double) division by zero yields Infinity or NaN, not an exception.</li><li>Always check b == 0 before performing integer division to prevent runtime errors.</li><li>return inside main() or a void method immediately exits that method.</li><li>Defensive programming means validating input before processing it.</li><li>The check if (b == 0) { ... return; } is a guard clause pattern.</li><li>NaN (Not a Number) results from 0.0/0.0 and propagates through arithmetic silently.</li><li>Double.isInfinite() and Double.isNaN() can be used to detect these special values.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">The calculator program illustrates how switch-case efficiently handles multi-branch logic based on an operator character, with proper handling of division by zero.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code3">import java.util.Scanner;
+public class Calculator {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print(&quot;Enter two numbers: &quot;);
+        double a = sc.nextDouble(), b = sc.nextDouble();
+        System.out.print(&quot;Operator (+,-,*,/): &quot;);
+        char op = sc.next().charAt(0);
+        double result;
+        switch (op) {
+            case '+': result = a + b; break;
+            case '-': result = a - b; break;
+            case '*': result = a * b; break;
+            case '/':
+                if (b == 0) { System.out.println(&quot;Division by zero!&quot;); return; }
+                result = a / b; break;
+            default: System.out.println(&quot;Invalid operator&quot;); return;
+        }
+        System.out.println(&quot;Result: &quot; + result);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code3', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp3">import java.util.Scanner;
+public class Calculator {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in); // Scanner reads from keyboard
+
+        System.out.print(&quot;Enter two numbers: &quot;);
+        double a = sc.nextDouble(), b = sc.nextDouble(); // Read both operands
+
+        System.out.print(&quot;Operator (+,-,*,/): &quot;);
+        char op = sc.next().charAt(0); // Read operator as String, get first char
+
+        double result;
+        switch (op) { // Switch on the operator character
+            case '+': result = a + b; break; // break prevents fall-through
+            case '-': result = a - b; break;
+            case '*': result = a * b; break;
+            case '/':
+                if (b == 0) { System.out.println(&quot;Division by zero!&quot;); return; }
+                result = a / b; break;
+            default: System.out.println(&quot;Invalid operator&quot;); return; // No match
+        }
+        System.out.println(&quot;Result: &quot; + result);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp3', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q4">
+  <div class="q-header" onclick="toggle(4)">
+    <span class="q-num">5</span>
+    <span class="q-title">Rectangle – Constructor Overloading &amp; Area</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a Rectangle class with constructor overloading for default, square, and rectangle cases, and calculate area.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Constructor Overloading</div><ul class="concept-list"><li>Constructor overloading means defining multiple constructors with different parameter lists in the same class.</li><li>The default constructor (no arguments) sets predefined values: length = breadth = 1.</li><li>A single-argument constructor creates a square where length = breadth = side.</li><li>A two-argument constructor accepts both length and breadth for a general rectangle.</li><li>Java selects the correct constructor at compile time based on the number/types of arguments.</li><li>Constructors have the same name as the class and no return type, not even void.</li><li>If any constructor is explicitly defined, Java no longer provides a default one automatically.</li><li>Constructors can call other constructors using this(...) — called constructor chaining.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Instance Variables &amp; this Keyword</div><ul class="concept-list"><li>Instance variables (length, breadth) belong to each object and hold its state.</li><li>The this keyword refers to the current object instance inside a method or constructor.</li><li>this.length = l; assigns the parameter l to the instance variable length.</li><li>Without this, the local parameter shadows the instance variable causing a bug.</li><li>Each object created with new gets its own separate copy of instance variables.</li><li>double type (64-bit) is preferred over float (32-bit) for geometric calculations.</li><li>Instance methods can access instance variables directly without any qualifier.</li><li>Instance variables are stored on the heap along with the object; local variables are on the stack.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program demonstrates constructor overloading in Java, showing how a class can be initialized in multiple ways, improving code flexibility and reusability.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code4">public class Rectangle {
+    double length, breadth;
+    Rectangle() { length = 1; breadth = 1; }
+    Rectangle(double side) { length = side; breadth = side; }
+    Rectangle(double l, double b) { length = l; breadth = b; }
+    double area() { return length * breadth; }
+    public static void main(String[] args) {
+        Rectangle r1 = new Rectangle();
+        Rectangle r2 = new Rectangle(5);
+        Rectangle r3 = new Rectangle(4, 7);
+        System.out.println(&quot;Default Area : &quot; + r1.area());
+        System.out.println(&quot;Square Area  : &quot; + r2.area());
+        System.out.println(&quot;Rectangle Area: &quot; + r3.area());
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code4', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp4">public class Rectangle {
+    double length, breadth; // Instance variables (data members)
+
+    // Constructor 1: Default – sets 1x1
+    Rectangle() { length = 1; breadth = 1; }
+
+    // Constructor 2: Square – single side value
+    Rectangle(double side) { length = side; breadth = side; }
+
+    // Constructor 3: Full rectangle – separate length and breadth
+    Rectangle(double l, double b) { length = l; breadth = b; }
+
+    // Method to calculate area
+    double area() { return length * breadth; }
+
+    public static void main(String[] args) {
+        Rectangle r1 = new Rectangle();        // Calls Constructor 1
+        Rectangle r2 = new Rectangle(5);       // Calls Constructor 2
+        Rectangle r3 = new Rectangle(4, 7);    // Calls Constructor 3
+
+        System.out.println(&quot;Default Area : &quot; + r1.area());
+        System.out.println(&quot;Square Area  : &quot; + r2.area());
+        System.out.println(&quot;Rectangle Area: &quot; + r3.area());
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp4', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q5">
+  <div class="q-header" onclick="toggle(5)">
+    <span class="q-num">6</span>
+    <span class="q-title">BankAccount – Constructor Overloading</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a BankAccount class with default and parameterized constructors to initialize account number and balance.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Constructor Overloading in OOP</div><ul class="concept-list"><li>Constructor overloading provides multiple initialization paths for an object.</li><li>The default constructor initializes accNo to '000' and balance to 0.0 as placeholders.</li><li>The parameterized constructor copies caller-supplied values into instance variables.</li><li>this.accNo differentiates the instance variable from the constructor parameter of the same name.</li><li>Java resolves which constructor to call at compile time based on the argument list.</li><li>Objects are allocated on the heap with new; the constructor then initializes the allocated memory.</li><li>Each BankAccount object is independent — modifying b1 has no effect on b2.</li><li>Constructors cannot be called directly after creation; use setter methods to update state.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Encapsulation &amp; Display Methods</div><ul class="concept-list"><li>Encapsulation bundles data (fields) and behavior (methods) inside a class.</li><li>display() is a behavior method that prints the object's current state.</li><li>Making fields private and providing getters/setters is full encapsulation.</li><li>String accNo holds the account number; double balance holds the monetary value.</li><li>The display() method uses + concatenation to build a formatted output string.</li><li>Methods improve reuse: calling display() avoids duplicating println code everywhere.</li><li>void return type means the method performs an action but returns nothing.</li><li>Access modifiers (public, private) control visibility of class members from outside.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program shows how constructor overloading in a BankAccount class enables flexible object creation, a key concept in object-oriented programming for modeling real-world entities.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code5">public class BankAccount {
+    String accNo;
+    double balance;
+    BankAccount() { accNo = &quot;000&quot;; balance = 0.0; }
+    BankAccount(String accNo, double balance) {
+        this.accNo = accNo;
+        this.balance = balance;
+    }
+    void display() {
+        System.out.println(&quot;Account: &quot; + accNo + &quot; | Balance: &quot; + balance);
+    }
+    public static void main(String[] args) {
+        BankAccount b1 = new BankAccount();
+        BankAccount b2 = new BankAccount(&quot;ACC1001&quot;, 15000.0);
+        b1.display();
+        b2.display();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code5', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp5">public class BankAccount {
+    String accNo;   // Account number field
+    double balance; // Balance field
+
+    // Default constructor – sets placeholder values
+    BankAccount() { accNo = &quot;000&quot;; balance = 0.0; }
+
+    // Parameterized constructor – 'this' differentiates field from param
+    BankAccount(String accNo, double balance) {
+        this.accNo = accNo;       // this.accNo = object's field
+        this.balance = balance;   // balance (right) = parameter
+    }
+
+    void display() {
+        System.out.println(&quot;Account: &quot; + accNo + &quot; | Balance: &quot; + balance);
+    }
+
+    public static void main(String[] args) {
+        BankAccount b1 = new BankAccount();                     // Default
+        BankAccount b2 = new BankAccount(&quot;ACC1001&quot;, 15000.0);  // Parameterized
+        b1.display(); // Prints: Account: 000 | Balance: 0.0
+        b2.display(); // Prints: Account: ACC1001 | Balance: 15000.0
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp5', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q6">
+  <div class="q-header" onclick="toggle(6)">
+    <span class="q-num">7</span>
+    <span class="q-title">Student – Constructor Overloading</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a Student class with default and parameterized constructors to initialize name and age.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Constructor Overloading</div><ul class="concept-list"><li>Multiple constructors in a class let objects be created with varying levels of initial data.</li><li>The default constructor sets name = 'Unknown' and age = 0 when no data is provided.</li><li>The parameterized constructor initializes name and age from caller-supplied arguments.</li><li>String is a reference type; it stores a sequence of Unicode characters in Java.</li><li>int is a 32-bit signed integer — suitable for storing age values.</li><li>Constructor chaining with this() avoids repeating initialization code across constructors.</li><li>Java provides a default no-arg constructor only if no constructors are explicitly written.</li><li>Once any constructor is defined manually, the implicit default constructor is removed.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Object Independence &amp; Encapsulation</div><ul class="concept-list"><li>Each Student object created with new holds its own copy of name and age.</li><li>Changing s1.name has no effect on s2.name — objects are independent on the heap.</li><li>The display() method encapsulates the print logic, following the single-responsibility principle.</li><li>Encapsulation hides internal details; callers only interact through public methods.</li><li>this keyword distinguishes the object's field (this.name) from the constructor parameter (name).</li><li>Assigning object references (Student s3 = s1;) makes both point to the same object (alias).</li><li>Garbage collection frees memory when no references point to an object.</li><li>Object equality: s1 == s2 checks references; s1.equals(s2) checks logical equality.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">The Student class illustrates constructor overloading and basic object-oriented principles like encapsulation and object independence in Java.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code6">public class Student {
+    String name;
+    int age;
+    Student() { name = &quot;Unknown&quot;; age = 0; }
+    Student(String name, int age) {
+        this.name = name;
+        this.age  = age;
+    }
+    void display() {
+        System.out.println(&quot;Name: &quot; + name + &quot; | Age: &quot; + age);
+    }
+    public static void main(String[] args) {
+        Student s1 = new Student();
+        Student s2 = new Student(&quot;Riya&quot;, 20);
+        s1.display();
+        s2.display();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code6', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp6">public class Student {
+    String name; // Student's name
+    int age;     // Student's age
+
+    // Default constructor: used when no info available
+    Student() { name = &quot;Unknown&quot;; age = 0; }
+
+    // Parameterized constructor: initializes with given values
+    Student(String name, int age) {
+        this.name = name; // 'this' distinguishes field from parameter
+        this.age  = age;
+    }
+
+    // Display method prints the student's details
+    void display() {
+        System.out.println(&quot;Name: &quot; + name + &quot; | Age: &quot; + age);
+    }
+
+    public static void main(String[] args) {
+        Student s1 = new Student();           // Uses default constructor
+        Student s2 = new Student(&quot;Riya&quot;, 20); // Uses parameterized constructor
+        s1.display(); // Name: Unknown | Age: 0
+        s2.display(); // Name: Riya | Age: 20
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp6', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q7">
+  <div class="q-header" onclick="toggle(7)">
+    <span class="q-num">8</span>
+    <span class="q-title">Book – Constructor Overloading</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a Book class with default and parameterized constructors to initialize title and price.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Three-Level Constructor Overloading</div><ul class="concept-list"><li>Three constructors: no-arg (full defaults), one-arg (title only), two-arg (title + price).</li><li>No-arg constructor sets title = 'Untitled' and price = 0.0 as safe defaults.</li><li>One-arg constructor takes title and sets price = 0.0 — partial initialization.</li><li>Two-arg constructor fully initializes both data members from supplied arguments.</li><li>Java distinguishes constructors by the number and types of parameters (method signature).</li><li>Constructors cannot have a return type — not even void.</li><li>Constructor chaining this(title, 0.0) could be used in one-arg to call two-arg.</li><li>Once any constructor is defined manually, the implicit default constructor is removed.</li></ul></div><div class="concept-block"><div class="concept-title">📌 double Type &amp; Display</div><ul class="concept-list"><li>double (64-bit IEEE 754) is used for price to support decimal values like 299.99.</li><li>float (32-bit) has less precision; prefer double unless memory is very constrained.</li><li>String title stores the book name; it is immutable once assigned.</li><li>display() prints both fields using + concatenation inside println.</li><li>The | separator in the output is a visual formatting choice, not a Java operator here.</li><li>Multiple objects of the same class each have independent copies of their fields.</li><li>You can create as many Book objects as needed; each is heap-allocated independently.</li><li>System.out.println() adds a newline after printing; System.out.print() does not.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program demonstrates three-level constructor overloading in the Book class, showing Java's flexibility in object initialization with varying levels of detail.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code7">public class Book {
+    String title;
+    double price;
+    Book() { title = &quot;Untitled&quot;; price = 0.0; }
+    Book(String title) { this.title = title; price = 0.0; }
+    Book(String title, double price) { this.title = title; this.price = price; }
+    void display() {
+        System.out.println(&quot;Title: &quot; + title + &quot; | Price: &quot; + price);
+    }
+    public static void main(String[] args) {
+        Book b1 = new Book();
+        Book b2 = new Book(&quot;Java Basics&quot;);
+        Book b3 = new Book(&quot;OOP in Java&quot;, 450.0);
+        b1.display();
+        b2.display();
+        b3.display();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code7', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp7">public class Book {
+    String title; // Book's title
+    double price; // Book's price
+
+    // Constructor 1: No arguments – defaults
+    Book() { title = &quot;Untitled&quot;; price = 0.0; }
+
+    // Constructor 2: Only title – price defaults to 0
+    Book(String title) { this.title = title; price = 0.0; }
+
+    // Constructor 3: Both title and price provided
+    Book(String title, double price) { this.title = title; this.price = price; }
+
+    void display() {
+        System.out.println(&quot;Title: &quot; + title + &quot; | Price: &quot; + price);
+    }
+
+    public static void main(String[] args) {
+        Book b1 = new Book();                      // Constructor 1
+        Book b2 = new Book(&quot;Java Basics&quot;);         // Constructor 2
+        Book b3 = new Book(&quot;OOP in Java&quot;, 450.0);  // Constructor 3
+        b1.display();
+        b2.display();
+        b3.display();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp7', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q8">
+  <div class="q-header" onclick="toggle(8)">
+    <span class="q-num">9</span>
+    <span class="q-title">Shape – Inheritance &amp; Method Overriding (Circle, Rectangle)</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a base class Shape with area() method; derive Circle and Rectangle that override area().</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Inheritance (extends)</div><ul class="concept-list"><li>Inheritance lets a child class acquire fields and methods of a parent class using extends.</li><li>Circle extends Shape means Circle IS-A Shape — an IS-A relationship.</li><li>The child class inherits all non-private members of the parent class.</li><li>extends supports single inheritance in Java; a class can only extend one parent.</li><li>Interfaces can be used to simulate multiple inheritance: class C implements A, B.</li><li>The parent class reference can hold a child class object (upcasting).</li><li>Inheritance promotes code reuse — shared logic is written once in the parent.</li><li>The Object class is the implicit superclass of all Java classes.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Method Overriding &amp; Polymorphism</div><ul class="concept-list"><li>Method overriding occurs when a subclass provides its own version of a parent method.</li><li>@Override annotation tells the compiler to verify the method signature matches the parent.</li><li>Dynamic dispatch (runtime polymorphism): JVM calls the actual object's method at runtime.</li><li>Shape s = new Circle(5); — Shape reference, Circle object — enables polymorphism.</li><li>The overriding method must have the same name, return type, and parameter list.</li><li>abstract methods in the parent force every subclass to provide an implementation.</li><li>Math.PI is a built-in constant ≈ 3.14159265; Circle area = π × r².</li><li>Covariant return types allow the overriding method to return a subtype of the parent's return type.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program demonstrates inheritance and runtime polymorphism through method overriding, showing how different shapes calculate area using a common interface.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code8">class Shape {
+    void area() { System.out.println(&quot;Area not defined&quot;); }
+}
+class Circle extends Shape {
+    double radius;
+    Circle(double r) { radius = r; }
+    @Override
+    void area() { System.out.println(&quot;Circle Area: &quot; + (Math.PI * radius * radius)); }
+}
+class Rectangle extends Shape {
+    double length, breadth;
+    Rectangle(double l, double b) { length = l; breadth = b; }
+    @Override
+    void area() { System.out.println(&quot;Rectangle Area: &quot; + (length * breadth)); }
+}
+public class ShapeDemo {
+    public static void main(String[] args) {
+        Shape s1 = new Circle(5);
+        Shape s2 = new Rectangle(4, 6);
+        s1.area();
+        s2.area();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code8', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Clean class hierarchy</li><li>Correct @Override usage</li><li>Proper inheritance chain</li><li>No unnecessary complexity</li></ul><div class="rv-issue">⚠️ Multiple Non-public Classes in One File</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Shape, Circle, Rectangle are package-private (no public) — this is fine. ShapeDemo is public and must match the filename ShapeDemo.java.</p><div class="rv-fix">✅ Save As</div><div class="rv-code">// Save file as: ShapeDemo.java
+// Shape, Circle, Rectangle → no 'public'
+// ShapeDemo → public (matches filename)</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp8">// Base class – provides a generic area() method
+class Shape {
+    void area() { System.out.println(&quot;Area not defined&quot;); }
+}
+
+// Circle extends Shape – inherits + overrides area()
+class Circle extends Shape {
+    double radius;
+    Circle(double r) { radius = r; } // Parameterized constructor
+
+    @Override // Compiler checks this actually overrides parent method
+    void area() { System.out.println(&quot;Circle Area: &quot; + (Math.PI * radius * radius)); }
+}
+
+// Rectangle extends Shape – overrides area() differently
+class Rectangle extends Shape {
+    double length, breadth;
+    Rectangle(double l, double b) { length = l; breadth = b; }
+
+    @Override
+    void area() { System.out.println(&quot;Rectangle Area: &quot; + (length * breadth)); }
+}
+
+public class ShapeDemo {
+    public static void main(String[] args) {
+        Shape s1 = new Circle(5);       // Shape reference → Circle object
+        Shape s2 = new Rectangle(4, 6); // Shape reference → Rectangle object
+        s1.area(); // JVM calls Circle's area() at runtime (dynamic dispatch)
+        s2.area(); // JVM calls Rectangle's area() at runtime
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp8', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q9">
+  <div class="q-header" onclick="toggle(9)">
+    <span class="q-num">10</span>
+    <span class="q-title">Vehicle &amp; Car – Inheritance &amp; Method Overriding</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a base class Vehicle with showDetails(); derive Car that overrides showDetails() with car-specific info.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 IS-A Relationship &amp; super Keyword</div><ul class="concept-list"><li>The extends keyword creates an IS-A relationship: Car IS-A Vehicle.</li><li>super(brand) calls the parent class constructor to initialize inherited fields.</li><li>super.showDetails() calls the parent class's version of the overridden method.</li><li>A parent class reference (Vehicle v = new Car(...)) enables runtime polymorphism.</li><li>Child constructors must call super() as the first statement if the parent has no default constructor.</li><li>If no explicit super() call is made, Java inserts a no-arg super() automatically.</li><li>Inherited fields (brand) are directly accessible in subclasses if not private.</li><li>The child class can add new fields and methods beyond those inherited.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Method Overriding with super</div><ul class="concept-list"><li>@Override annotation prevents typos from silently creating new methods instead of overriding.</li><li>super.showDetails() inside Car prints the parent's output first, then adds Car-specific info.</li><li>Dynamic dispatch selects Car's showDetails() at runtime when v.showDetails() is called.</li><li>Overriding requires: same method name, same return type, same parameter list.</li><li>Access level of the overriding method can be equal or wider (not narrower) than the parent.</li><li>final methods cannot be overridden; final classes cannot be extended.</li><li>The @Override annotation is optional but highly recommended for maintainability.</li><li>Calling showDetails() on a Vehicle[] array holding Car objects demonstrates polymorphism.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Vehicle and Car demonstrate the IS-A inheritance relationship and method overriding, key pillars of OOP that support code reuse and extensibility.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code9">class Vehicle {
+    String brand;
+    Vehicle(String brand) { this.brand = brand; }
+    void showDetails() { System.out.println(&quot;Vehicle Brand: &quot; + brand); }
+}
+class Car extends Vehicle {
+    int seats;
+    Car(String brand, int seats) { super(brand); this.seats = seats; }
+    @Override
+    void showDetails() {
+        super.showDetails();
+        System.out.println(&quot;Car Seats: &quot; + seats);
+    }
+}
+public class VehicleDemo {
+    public static void main(String[] args) {
+        Vehicle v = new Car(&quot;Toyota&quot;, 5);
+        v.showDetails();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code9', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Correct super() and super.method() usage</li><li>Proper @Override</li><li>Good polymorphism demonstration</li><li>Clean code structure</li></ul><div class="rv-issue">⚠️ Multiple Non-public Classes in One File</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Vehicle and Car are package-private, VehicleDemo is public. File must be named VehicleDemo.java.</p><div class="rv-fix">✅ Fix: Save As VehicleDemo.java</div><div class="rv-code">// Vehicle   → no public keyword (correct)
+// Car       → no public keyword (correct)
+// VehicleDemo → public class (MUST match filename)
+// File: VehicleDemo.java</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp9">class Vehicle {
+    String brand;
+    Vehicle(String brand) { this.brand = brand; } // Parent constructor
+
+    void showDetails() { System.out.println(&quot;Vehicle Brand: &quot; + brand); }
+}
+
+class Car extends Vehicle {
+    int seats;
+    // super(brand) → calls Vehicle's constructor to initialize brand
+    Car(String brand, int seats) { super(brand); this.seats = seats; }
+
+    @Override
+    void showDetails() {
+        super.showDetails(); // First call parent's version to print brand
+        System.out.println(&quot;Car Seats: &quot; + seats); // Then add Car-specific info
+    }
+}
+
+public class VehicleDemo {
+    public static void main(String[] args) {
+        Vehicle v = new Car(&quot;Toyota&quot;, 5); // Parent ref, Child object
+        v.showDetails(); // Calls Car's overridden method (runtime polymorphism)
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp9', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q10">
+  <div class="q-header" onclick="toggle(10)">
+    <span class="q-num">11</span>
+    <span class="q-title">Person, Teacher &amp; Student – Inheritance</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a base class Person with role(); derive Teacher and Student that override role() to show their roles.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Multi-class Inheritance Hierarchy</div><ul class="concept-list"><li>Person is the base generalization; Teacher and Student are specializations (subclasses).</li><li>Both subclasses inherit the name field from Person, avoiding duplicate declarations.</li><li>super(name) in each subclass constructor passes the name up to Person's constructor.</li><li>Without explicit super(), Java inserts super() for a no-arg parent constructor.</li><li>The Person[] array can hold Teacher and Student objects — polymorphic collection.</li><li>for-each on the array calls p.role() — the correct version is selected at runtime.</li><li>IS-A test: Teacher IS-A Person (true), Student IS-A Person (true).</li><li>Adding more roles (e.g., Principal) only requires a new subclass — Open/Closed Principle.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Polymorphism &amp; @Override</div><ul class="concept-list"><li>Method overriding customizes role() in each subclass with role-specific output.</li><li>@Override annotation documents intent and lets the compiler catch typos in the method signature.</li><li>Runtime polymorphism: the actual object type determines which role() is called.</li><li>Person p = new Teacher('Mr. X'); — p.role() calls Teacher's version, not Person's.</li><li>The for loop over Person[] processes all roles uniformly without if-else type checks.</li><li>Polymorphism reduces coupling — new role types can be added without changing existing loops.</li><li>Upcasting (storing Teacher in Person reference) is implicit and always safe.</li><li>Downcasting ((Teacher) p) is explicit and throws ClassCastException if the type is wrong.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Person, Teacher, and Student hierarchy illustrates multi-level inheritance and polymorphism, showing how role-specific behavior is achieved through method overriding.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code10">class Person {
+    String name;
+    Person(String name) { this.name = name; }
+    void role() { System.out.println(name + &quot; is a Person&quot;); }
+}
+class Teacher extends Person {
+    Teacher(String name) { super(name); }
+    @Override
+    void role() { System.out.println(name + &quot; is a Teacher&quot;); }
+}
+class Student extends Person {
+    Student(String name) { super(name); }
+    @Override
+    void role() { System.out.println(name + &quot; is a Student&quot;); }
+}
+public class PersonDemo {
+    public static void main(String[] args) {
+        Person[] people = { new Teacher(&quot;Mr. Sharma&quot;), new Student(&quot;Ananya&quot;) };
+        for (Person p : people) p.role();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code10', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Clean polymorphic array usage</li><li>Correct super() calls</li><li>Proper @Override</li><li>Good real-world model</li></ul><div class="rv-issue">⚠️ Multiple Non-public Classes in One File</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Person, Teacher, Student are package-private (correct). PersonDemo is the public class — file must be named PersonDemo.java.</p><div class="rv-fix">✅ Fix</div><div class="rv-code">// class Person   { }  ← no public
+// class Teacher  { }  ← no public
+// class Student  { }  ← no public
+// public class PersonDemo { }  ← public, save as PersonDemo.java</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp10">class Person {
+    String name; // Shared field – inherited by all subclasses
+    Person(String name) { this.name = name; }
+    void role() { System.out.println(name + &quot; is a Person&quot;); } // Default
+}
+
+class Teacher extends Person {
+    Teacher(String name) { super(name); } // Pass name to Person's constructor
+
+    @Override
+    void role() { System.out.println(name + &quot; is a Teacher&quot;); } // Specialized
+}
+
+class Student extends Person {
+    Student(String name) { super(name); }
+
+    @Override
+    void role() { System.out.println(name + &quot; is a Student&quot;); }
+}
+
+public class PersonDemo {
+    public static void main(String[] args) {
+        // Array of Person type holding different subclass objects
+        Person[] people = { new Teacher(&quot;Mr. Sharma&quot;), new Student(&quot;Ananya&quot;) };
+        // for-each: p.role() calls the correct subclass version each time
+        for (Person p : people) p.role();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp10', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q11">
+  <div class="q-header" onclick="toggle(11)">
+    <span class="q-num">12</span>
+    <span class="q-title">Payment – CreditCard &amp; Cash Method Overriding</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Define a base class Payment with pay(); derive CreditCard and Cash that override pay() with specific payment behavior.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Polymorphism &amp; Strategy Pattern</div><ul class="concept-list"><li>Abstraction via a base class hides implementation details; callers use the Payment reference.</li><li>Runtime polymorphism selects the correct pay() at execution time based on the actual object.</li><li>This pattern models the Strategy Design Pattern — a key software engineering concept.</li><li>Using a Payment[] array, multiple payment methods can be processed uniformly.</li><li>OOP polymorphism reduces if-else chains, making code extensible (Open/Closed Principle).</li><li>Adding a new payment type (e.g., UPI) only requires a new subclass, no changes to existing code.</li><li>The @Override annotation documents intent and lets the compiler catch signature mismatches.</li><li>Upcasting Payment p = new CreditCard() is safe and implicit in Java.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Method Overriding Details</div><ul class="concept-list"><li>Method overriding replaces the parent's implementation with a subclass-specific one.</li><li>The overriding method must have identical name, return type, and parameter list.</li><li>Access level may be equal or wider (not narrower): package → public is allowed.</li><li>CreditCard.pay() describes electronic payment; Cash.pay() describes physical payment.</li><li>Dynamic dispatch: p.pay() on a CreditCard object always calls CreditCard.pay().</li><li>Overriding differs from overloading: overloading is compile-time, overriding is runtime.</li><li>final methods cannot be overridden; they lock behavior in the parent class.</li><li>Covariant return types allow subclass overriding method to return a more specific type.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Payment, CreditCard, and Cash demonstrate polymorphism via method overriding, a real-world OOP pattern used in payment systems and financial applications.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code11">class Payment {
+    void pay() { System.out.println(&quot;Processing payment&quot;); }
+}
+class CreditCard extends Payment {
+    @Override
+    void pay() { System.out.println(&quot;Paid via Credit Card&quot;); }
+}
+class Cash extends Payment {
+    @Override
+    void pay() { System.out.println(&quot;Paid via Cash&quot;); }
+}
+public class PaymentDemo {
+    public static void main(String[] args) {
+        Payment[] payments = { new CreditCard(), new Cash() };
+        for (Payment p : payments) p.pay();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code11', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Excellent polymorphism example</li><li>Clean and minimal code</li><li>Correct @Override</li><li>Extensible design</li></ul><div class="rv-issue">⚠️ Multiple Non-public Classes in One File</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Payment, CreditCard, Cash must not be declared public. Only PaymentDemo can be public. File must be PaymentDemo.java.</p><div class="rv-fix">✅ Fix</div><div class="rv-code">// class Payment    { }  ← no public
+// class CreditCard { }  ← no public
+// class Cash        { }  ← no public
+// public class PaymentDemo { }  ← file: PaymentDemo.java</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp11">class Payment {
+    void pay() { System.out.println(&quot;Processing payment&quot;); } // Base behavior
+}
+
+class CreditCard extends Payment {
+    @Override
+    void pay() { System.out.println(&quot;Paid via Credit Card&quot;); } // Override
+}
+
+class Cash extends Payment {
+    @Override
+    void pay() { System.out.println(&quot;Paid via Cash&quot;); } // Override
+}
+
+public class PaymentDemo {
+    public static void main(String[] args) {
+        // Array of Payment type; each element is a different subclass object
+        Payment[] payments = { new CreditCard(), new Cash() };
+        // Polymorphic loop: correct pay() is called based on actual object type
+        for (Payment p : payments) p.pay();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp11', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q12">
+  <div class="q-header" onclick="toggle(12)">
+    <span class="q-num">13</span>
+    <span class="q-title">ArrayIndexOutOfBoundsException Handling</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Access elements of an array and handle ArrayIndexOutOfBoundsException using try-catch.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Exception Basics</div><ul class="concept-list"><li>An exception is an object representing an abnormal condition that disrupts normal program flow.</li><li>Java exceptions form a class hierarchy rooted at Throwable → Error / Exception.</li><li>RuntimeException subclasses are unchecked; the compiler does not require them to be caught.</li><li>Checked exceptions (IOException, etc.) must be caught or declared with throws.</li><li>ArrayIndexOutOfBoundsException is thrown when an array is accessed with index &lt; 0 or &gt;= length.</li><li>Without exception handling, the JVM prints a stack trace and terminates the program abruptly.</li><li>getMessage() returns the detail message string stored in the exception object.</li><li>printStackTrace() prints the full call stack, useful for debugging.</li></ul></div><div class="concept-block"><div class="concept-title">📌 try-catch Mechanics</div><ul class="concept-list"><li>The try block encloses code that might throw an exception.</li><li>The catch block specifies the exception type and handles it gracefully.</li><li>When an exception is thrown inside try, control jumps immediately to the catch block.</li><li>Code after the throw point inside try is skipped; execution resumes after catch.</li><li>Multiple catch blocks can handle different exception types in order.</li><li>After the catch block executes, the program continues normally unless re-thrown.</li><li>Exception handling separates normal logic from error logic, improving readability.</li><li>Catching a parent exception type (Exception) catches all its subclasses too.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program shows how ArrayIndexOutOfBoundsException is caught using try-catch, preventing abrupt program termination and allowing graceful error recovery.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code12">public class ArrayException {
+    public static void main(String[] args) {
+        int[] arr = {10, 20, 30};
+        try {
+            System.out.println(arr[5]);
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.println(&quot;Exception: &quot; + e.getMessage());
+        }
+        System.out.println(&quot;Program continues...&quot;);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code12', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp12">public class ArrayException {
+    public static void main(String[] args) {
+        int[] arr = {10, 20, 30}; // Array of size 3; valid indices: 0, 1, 2
+
+        try {
+            // Index 5 is invalid → JVM throws ArrayIndexOutOfBoundsException
+            System.out.println(arr[5]);
+        } catch (ArrayIndexOutOfBoundsException e) {
+            // Catches the exception; program does NOT crash
+            System.out.println(&quot;Exception: &quot; + e.getMessage()); // Prints error detail
+        }
+        // This line executes because exception was handled
+        System.out.println(&quot;Program continues...&quot;);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp12', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q13">
+  <div class="q-header" onclick="toggle(13)">
+    <span class="q-num">14</span>
+    <span class="q-title">Finally Block with Try-Catch</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Demonstrate the use of finally block which always executes regardless of whether an exception occurs.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 finally Block</div><ul class="concept-list"><li>The finally block always executes after try and catch, whether or not an exception occurred.</li><li>It is used for cleanup operations: closing files, releasing database connections, etc.</li><li>finally executes even if a return statement is present inside try or catch.</li><li>The only case finally doesn't execute is if System.exit() is called.</li><li>A try block can exist with only finally (no catch), but at least one of catch/finally is required.</li><li>Nested try-catch-finally blocks are allowed for complex exception scenarios.</li><li>Java 7+ introduced try-with-resources as a cleaner alternative for AutoCloseable resources.</li><li>If finally also throws an exception, the original exception is suppressed — handle carefully.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Exception Flow Control</div><ul class="concept-list"><li>Case 1 (no exception): try executes fully, catch is skipped, finally runs.</li><li>Case 2 (exception): try partially executes, catch runs, then finally runs.</li><li>Control flow with exceptions: throw point → nearest catch → finally.</li><li>ArithmeticException is thrown for integer division by zero (10 / 0).</li><li>Double division by zero yields Infinity, not an exception.</li><li>After finally, if no exception was re-thrown, program execution continues normally.</li><li>Using finally for resource cleanup prevents memory/resource leaks even on errors.</li><li>Multiple catch blocks can precede a single finally block.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">The finally block guarantees execution of critical cleanup code regardless of exceptions, making it essential for resource management in robust Java applications.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code13">public class FinallyDemo {
+    public static void main(String[] args) {
+        try {
+            int result = 10 / 2;
+            System.out.println(&quot;Result: &quot; + result);
+        } catch (ArithmeticException e) {
+            System.out.println(&quot;Exception: &quot; + e.getMessage());
+        } finally {
+            System.out.println(&quot;Finally block always executes.&quot;);
+        }
+        System.out.println(&quot;---&quot;);
+        try {
+            int result = 10 / 0;
+            System.out.println(&quot;Result: &quot; + result);
+        } catch (ArithmeticException e) {
+            System.out.println(&quot;Exception: &quot; + e.getMessage());
+        } finally {
+            System.out.println(&quot;Finally block always executes.&quot;);
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code13', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp13">public class FinallyDemo {
+    public static void main(String[] args) {
+        // Case 1: No exception occurs
+        try {
+            int result = 10 / 2; // Valid division
+            System.out.println(&quot;Result: &quot; + result);
+        } catch (ArithmeticException e) {
+            System.out.println(&quot;Exception: &quot; + e.getMessage()); // NOT executed
+        } finally {
+            System.out.println(&quot;Finally block always executes.&quot;); // ALWAYS runs
+        }
+
+        System.out.println(&quot;---&quot;);
+
+        // Case 2: Exception occurs
+        try {
+            int result = 10 / 0; // Throws ArithmeticException
+            System.out.println(&quot;Result: &quot; + result); // Skipped
+        } catch (ArithmeticException e) {
+            System.out.println(&quot;Exception: &quot; + e.getMessage()); // Executed
+        } finally {
+            System.out.println(&quot;Finally block always executes.&quot;); // Still runs
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp13', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q14">
+  <div class="q-header" onclick="toggle(14)">
+    <span class="q-num">15</span>
+    <span class="q-title">ArithmeticException – Division Handling</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Perform division of two numbers and handle ArithmeticException for division by zero.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 ArithmeticException</div><ul class="concept-list"><li>ArithmeticException is a subclass of RuntimeException — it is an unchecked exception.</li><li>Integer division by zero (10 / 0) throws ArithmeticException: / by zero.</li><li>Float/double division by zero yields Infinity or NaN in Java, not an exception.</li><li>getMessage() returns the detail message: '/ by zero' for ArithmeticException.</li><li>RuntimeExceptions are unchecked; the compiler does not require them to be caught.</li><li>Checked exceptions (IOException, etc.) must be declared with throws or caught.</li><li>The JVM throws exceptions; the programmer catches them using try-catch.</li><li>Re-throwing: catch(ArithmeticException e) { throw e; } passes it to the caller.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Defensive Programming</div><ul class="concept-list"><li>Defensive programming validates inputs and conditions before processing.</li><li>Checking if (b == 0) before division prevents the exception entirely (preferred).</li><li>try-catch provides a safety net when the invalid condition cannot be checked beforehand.</li><li>Catching exceptions is not a substitute for input validation.</li><li>User-friendly error messages replace cryptic JVM stack traces.</li><li>After catching the exception, the program resumes at the line after the catch block.</li><li>Multiple try-catch blocks can guard different risky operations in the same method.</li><li>Exception handling improves robustness and user experience of applications.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Handling ArithmeticException prevents program crashes on division by zero, demonstrating the importance of defensive programming with try-catch in Java.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code14">public class DivisionException {
+    public static void main(String[] args) {
+        int a = 10, b = 0;
+        try {
+            int result = a / b;
+            System.out.println(&quot;Result: &quot; + result);
+        } catch (ArithmeticException e) {
+            System.out.println(&quot;Cannot divide by zero: &quot; + e.getMessage());
+        }
+        System.out.println(&quot;Program ends normally.&quot;);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code14', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp14">public class DivisionException {
+    public static void main(String[] args) {
+        int a = 10, b = 0; // b = 0 will cause ArithmeticException
+
+        try {
+            int result = a / b; // JVM throws ArithmeticException here
+            System.out.println(&quot;Result: &quot; + result); // This line is SKIPPED
+        } catch (ArithmeticException e) {
+            // Execution jumps here when exception is thrown
+            System.out.println(&quot;Cannot divide by zero: &quot; + e.getMessage());
+        }
+        // Program recovers and continues normally
+        System.out.println(&quot;Program ends normally.&quot;);
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp14', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q15">
+  <div class="q-header" onclick="toggle(15)">
+    <span class="q-num">16</span>
+    <span class="q-title">throw and throws Keywords</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Demonstrate the use of throw (to explicitly throw) and throws (to declare exceptions) in Java.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 throw Keyword</div><ul class="concept-list"><li>throw is used to explicitly create and throw an exception object from within a method.</li><li>Syntax: throw new ExceptionType('message'); creates and throws in one statement.</li><li>When throw executes, control immediately transfers to the nearest matching catch block.</li><li>Any code after the throw statement in the same block is unreachable.</li><li>throw enables validation logic: reject invalid data by throwing an exception.</li><li>You can throw both checked and unchecked exceptions using throw.</li><li>Custom exceptions extend Exception (checked) or RuntimeException (unchecked).</li><li>throw new IllegalArgumentException('msg') is a common input validation pattern.</li></ul></div><div class="concept-block"><div class="concept-title">📌 throws Keyword</div><ul class="concept-list"><li>throws is used in a method signature to declare that a method may throw certain exceptions.</li><li>Syntax: void methodName() throws ExceptionType { ... }</li><li>A method with throws forces the caller to handle or further declare the exception.</li><li>Multiple exceptions: void m() throws IOException, SQLException { ... }</li><li>throws is a compile-time declaration; throw is the runtime action.</li><li>Unchecked exceptions (RuntimeException subclasses) need not be declared with throws.</li><li>throws does not handle the exception — it only signals the caller to prepare.</li><li>Omitting throws for a checked exception causes a compile-time error.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">throw and throws are complementary tools: throw triggers an exception explicitly, while throws signals callers to prepare for it — essential for building robust, communicative APIs.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code15">public class ThrowDemo {
+    static void validate(int age) throws IllegalArgumentException {
+        if (age &lt; 0) throw new IllegalArgumentException(&quot;Age cannot be negative: &quot; + age);
+        System.out.println(&quot;Valid age: &quot; + age);
+    }
+    public static void main(String[] args) {
+        try {
+            validate(25);
+            validate(-5);
+        } catch (IllegalArgumentException e) {
+            System.out.println(&quot;Caught: &quot; + e.getMessage());
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code15', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp15">public class ThrowDemo {
+    // 'throws' declares that this method may throw IllegalArgumentException
+    static void validate(int age) throws IllegalArgumentException {
+        if (age &lt; 0)
+            // 'throw' explicitly creates and throws the exception object
+            throw new IllegalArgumentException(&quot;Age cannot be negative: &quot; + age);
+        System.out.println(&quot;Valid age: &quot; + age);
+    }
+
+    public static void main(String[] args) {
+        try {
+            validate(25);  // Valid: prints &quot;Valid age: 25&quot;
+            validate(-5);  // Invalid: throws exception, jumps to catch
+        } catch (IllegalArgumentException e) {
+            // Catches the thrown exception; getMessage() returns the message
+            System.out.println(&quot;Caught: &quot; + e.getMessage());
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp15', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q16">
+  <div class="q-header" onclick="toggle(16)">
+    <span class="q-num">17</span>
+    <span class="q-title">Thread – sleep() Method</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Demonstrate the use of sleep() method in a thread to pause execution for a specified time.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Threads &amp; Thread Class</div><ul class="concept-list"><li>A thread is a lightweight sub-process; Java supports multithreading via Thread class and Runnable interface.</li><li>Extending Thread: class MyThread extends Thread { public void run() { ... } }</li><li>t.start() creates a new call stack (OS thread) and invokes run() on it.</li><li>Calling t.run() directly does NOT create a new thread — it runs on the current thread.</li><li>A thread's lifecycle: New → Runnable → Running → Blocked/Waiting → Terminated.</li><li>getName() returns the thread's name; default names are Thread-0, Thread-1, etc.</li><li>Thread.currentThread() returns a reference to the currently executing thread.</li><li>The main method itself runs in the 'main' thread provided by the JVM.</li></ul></div><div class="concept-block"><div class="concept-title">📌 sleep() &amp; InterruptedException</div><ul class="concept-list"><li>Thread.sleep(ms) pauses the current thread for the specified number of milliseconds.</li><li>sleep(1000) pauses for 1 second; sleep(500) pauses for half a second.</li><li>sleep() throws InterruptedException which must be handled with try-catch.</li><li>sleep() does not release any synchronized locks the thread holds.</li><li>After sleeping, the thread transitions back to Runnable state and waits for CPU time.</li><li>Thread.sleep() is a static method; it always pauses the currently executing thread.</li><li>InterruptedException is thrown if another thread calls t.interrupt() while t is sleeping.</li><li>sleep() is used to simulate delays, throttle API calls, or build animation timers.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This program demonstrates Thread.sleep() to introduce controlled delays in thread execution, simulating real-world scenarios like scheduled tasks and animations.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code16">public class SleepThread extends Thread {
+    public void run() {
+        for (int i = 1; i &lt;= 3; i++) {
+            System.out.println(&quot;Thread running: &quot; + i);
+            try { Thread.sleep(500); }
+            catch (InterruptedException e) { System.out.println(&quot;Interrupted&quot;); }
+        }
+    }
+    public static void main(String[] args) {
+        SleepThread t = new SleepThread();
+        t.start();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code16', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp16">public class SleepThread extends Thread { // Extend Thread class
+    public void run() { // run() contains the thread's task
+        for (int i = 1; i &lt;= 3; i++) {
+            System.out.println(&quot;Thread running: &quot; + i);
+            try {
+                Thread.sleep(500); // Pause for 500 milliseconds (0.5 sec)
+            } catch (InterruptedException e) {
+                // sleep() can be interrupted by another thread; must handle this
+                System.out.println(&quot;Interrupted&quot;);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        SleepThread t = new SleepThread();
+        t.start(); // Starts a NEW thread and calls run() on it
+        // DO NOT call t.run() directly — that runs on the main thread, not a new one
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp16', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q17">
+  <div class="q-header" onclick="toggle(17)">
+    <span class="q-num">18</span>
+    <span class="q-title">Synchronization with Threads</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Demonstrate synchronization to allow multiple threads to access a shared resource safely.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Race Conditions &amp; Synchronization</div><ul class="concept-list"><li>A race condition occurs when multiple threads read and write shared data concurrently, causing unpredictable results.</li><li>The synchronized keyword on a method ensures only one thread can execute it at a time.</li><li>Each object has an intrinsic lock (monitor); a thread must acquire it to enter a synchronized method.</li><li>Without synchronization, count++ (a read-modify-write operation) is not atomic and can be corrupted.</li><li>Thread interference: two threads interleaving on count++ can both read the same value and both write the same incremented value.</li><li>Synchronized blocks are more granular: synchronized(obj) { ... } locks only specific code.</li><li>Deadlock occurs when two threads each wait for a lock held by the other — must be avoided by consistent lock ordering.</li><li>Thread-safe classes (Vector, Hashtable, ConcurrentHashMap) use synchronization internally.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Lambda Threads &amp; Counter</div><ul class="concept-list"><li>Lambda expressions define Runnable inline: () -&gt; { ... } — a cleaner alternative to anonymous classes.</li><li>Thread t = new Thread(() -&gt; { ... }, 'T1') creates a thread with a name and a lambda task.</li><li>Both threads share the same Counter object c; synchronized prevents concurrent access.</li><li>Thread.currentThread().getName() returns the name of the thread executing the current code.</li><li>count++ inside a synchronized method is safe: only one thread increments at a time.</li><li>Synchronization adds overhead; use it only where shared mutable state exists.</li><li>AtomicInteger is a lock-free alternative for simple counters in concurrent code.</li><li>The order of thread execution is non-deterministic; the output order of T1 and T2 may vary.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Synchronization ensures thread-safe access to shared resources, preventing data corruption in concurrent programs — a critical concept in multi-threaded Java applications.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code17">class Counter {
+    int count = 0;
+    synchronized void increment() {
+        count++;
+        System.out.println(Thread.currentThread().getName() + &quot; Count: &quot; + count);
+    }
+}
+public class SyncDemo {
+    public static void main(String[] args) {
+        Counter c = new Counter();
+        Thread t1 = new Thread(() -&gt; { for (int i = 0; i &lt; 3; i++) c.increment(); }, &quot;T1&quot;);
+        Thread t2 = new Thread(() -&gt; { for (int i = 0; i &lt; 3; i++) c.increment(); }, &quot;T2&quot;);
+        t1.start();
+        t2.start();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code17', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Correct synchronized method usage</li><li>Shared object properly used</li><li>Lambda threads are clean</li><li>Demonstrates real concurrency issue</li></ul><div class="rv-issue">⚠️ Multiple Non-public Classes in One File</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Counter is package-private (correct). SyncDemo is public. File must be named SyncDemo.java.</p><div class="rv-fix">✅ Fix</div><div class="rv-code">// class Counter  { }     ← no public (correct)
+// public class SyncDemo { }  ← save as SyncDemo.java</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp17">class Counter {
+    int count = 0; // Shared resource accessed by multiple threads
+
+    // 'synchronized' ensures only ONE thread executes this method at a time
+    synchronized void increment() {
+        count++;
+        System.out.println(Thread.currentThread().getName() + &quot; Count: &quot; + count);
+    }
+}
+
+public class SyncDemo {
+    public static void main(String[] args) {
+        Counter c = new Counter(); // Single shared Counter object
+
+        // Lambda expressions define thread tasks inline
+        // Both threads share the SAME Counter object 'c'
+        Thread t1 = new Thread(() -&gt; { for (int i = 0; i &lt; 3; i++) c.increment(); }, &quot;T1&quot;);
+        Thread t2 = new Thread(() -&gt; { for (int i = 0; i &lt; 3; i++) c.increment(); }, &quot;T2&quot;);
+
+        t1.start(); // Start Thread T1
+        t2.start(); // Start Thread T2
+        // synchronized ensures count is accurate despite concurrent access
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp17', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q18">
+  <div class="q-header" onclick="toggle(18)">
+    <span class="q-num">19</span>
+    <span class="q-title">Inter-thread Communication – wait() and notify()</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Demonstrate inter-thread communication using wait() and notify() for producer-consumer coordination.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 wait() and notify()</div><ul class="concept-list"><li>wait() causes the current thread to release the lock and wait until notify() is called.</li><li>notify() wakes up one thread that is waiting on the same object's monitor.</li><li>notifyAll() wakes up all waiting threads; each then competes to re-acquire the lock.</li><li>wait() and notify() must be called from within a synchronized block or method.</li><li>wait() may be called spuriously; always use it inside a while loop checking the condition.</li><li>InterruptedException must be handled since wait() can be interrupted.</li><li>The object on which wait/notify is called acts as the shared communication channel.</li><li>This mechanism implements the Producer-Consumer pattern without busy-waiting.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Producer-Consumer Pattern</div><ul class="concept-list"><li>Producer sets ready = true and calls notify() to wake the waiting consumer.</li><li>Consumer uses while (!ready) wait(); to safely wait for the producer.</li><li>Using while (not if) prevents spurious wakeup issues.</li><li>consumer.start() before producer.start() ensures the consumer is waiting when producer runs.</li><li>The Shared object's monitor is the synchronization point between both threads.</li><li>Producer-Consumer is used in message queues, pipeline processing, and event systems.</li><li>Java's BlockingQueue provides a higher-level, thread-safe alternative to manual wait/notify.</li><li>A deadlock between producer and consumer can occur if notify() is called before wait() — use state flags carefully.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">wait() and notify() enable efficient inter-thread communication, allowing threads to coordinate execution without wasting CPU cycles on busy-waiting.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code18">class Shared {
+    boolean ready = false;
+    synchronized void produce() throws InterruptedException {
+        System.out.println(&quot;Producing...&quot;);
+        ready = true;
+        notify();
+    }
+    synchronized void consume() throws InterruptedException {
+        while (!ready) wait();
+        System.out.println(&quot;Consuming...&quot;);
+    }
+}
+public class WaitNotifyDemo {
+    public static void main(String[] args) {
+        Shared s = new Shared();
+        Thread producer = new Thread(() -&gt; { try { s.produce(); } catch (Exception e) {} });
+        Thread consumer = new Thread(() -&gt; { try { s.consume(); } catch (Exception e) {} });
+        consumer.start();
+        producer.start();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code18', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Correct while loop for wait()</li><li>Proper synchronized methods</li><li>Flag-based coordination is clean</li><li>Consumer-before-producer ordering is correct</li></ul><div class="rv-issue">⚠️ Multiple Non-public Classes in One File</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Shared is package-private (correct). WaitNotifyDemo is public. File must be WaitNotifyDemo.java.</p><div class="rv-fix">✅ Fix</div><div class="rv-code">// class Shared          { }  ← no public
+// public class WaitNotifyDemo { }  ← save as WaitNotifyDemo.java</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp18">class Shared {
+    boolean ready = false; // Flag: has the producer produced data?
+
+    synchronized void produce() throws InterruptedException {
+        System.out.println(&quot;Producing...&quot;);
+        ready = true; // Mark data as ready
+        notify();     // Wake up the consumer thread that is waiting
+    }
+
+    synchronized void consume() throws InterruptedException {
+        // while loop (not if) guards against spurious wakeups
+        while (!ready) wait(); // Release lock and wait until notified
+        System.out.println(&quot;Consuming...&quot;);
+    }
+}
+
+public class WaitNotifyDemo {
+    public static void main(String[] args) {
+        Shared s = new Shared();
+        Thread producer = new Thread(() -&gt; { try { s.produce(); } catch (Exception e) {} });
+        Thread consumer = new Thread(() -&gt; { try { s.consume(); } catch (Exception e) {} });
+        consumer.start(); // Consumer starts first — will wait since ready=false
+        producer.start(); // Producer runs, sets ready=true, calls notify()
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp18', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q19">
+  <div class="q-header" onclick="toggle(19)">
+    <span class="q-num">20</span>
+    <span class="q-title">Thread Priorities</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Create multiple threads with different priorities and observe scheduling behavior.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Thread Priority API</div><ul class="concept-list"><li>Java threads have a priority between Thread.MIN_PRIORITY (1) and Thread.MAX_PRIORITY (10).</li><li>Thread.NORM_PRIORITY (5) is the default priority assigned to all new threads.</li><li>setPriority(int) sets the thread's priority; getPriority() retrieves the current priority.</li><li>Thread priority is a hint to the JVM scheduler, not a guarantee of execution order.</li><li>Priority scheduling behavior is platform-dependent; results may vary across operating systems.</li><li>Thread.yield() hints the scheduler to switch to another thread of equal or higher priority.</li><li>Starvation can occur if high-priority threads never yield and low-priority ones never run.</li><li>Real-time Java (RTSJ) offers stronger priority guarantees than standard Java SE.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Lambda Threads &amp; Scheduling</div><ul class="concept-list"><li>Lambda expressions () -&gt; { ... } provide a concise way to define thread tasks.</li><li>Thread.currentThread().getPriority() returns the priority of the currently running thread.</li><li>All three threads are started immediately; the OS scheduler determines execution order.</li><li>Output order may differ from start order — this demonstrates non-deterministic scheduling.</li><li>Higher-priority threads are generally scheduled before lower-priority ones by the OS.</li><li>Priority levels map to OS-level thread priorities, which vary by platform (Windows, Linux).</li><li>On Linux, Java thread priorities may have no effect without special JVM flags.</li><li>Use priorities only as hints; never rely on priority for correctness of concurrent programs.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Thread priorities allow suggesting scheduling preferences to the JVM, useful in real-time systems, though actual behavior depends on the underlying OS scheduler.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code19">public class ThreadPriority {
+    public static void main(String[] args) {
+        Thread t1 = new Thread(() -&gt; System.out.println(&quot;Low  Priority: &quot; + Thread.currentThread().getPriority()));
+        Thread t2 = new Thread(() -&gt; System.out.println(&quot;Normal Priority: &quot; + Thread.currentThread().getPriority()));
+        Thread t3 = new Thread(() -&gt; System.out.println(&quot;High Priority: &quot; + Thread.currentThread().getPriority()));
+        t1.setPriority(Thread.MIN_PRIORITY);
+        t2.setPriority(Thread.NORM_PRIORITY);
+        t3.setPriority(Thread.MAX_PRIORITY);
+        t1.start(); t2.start(); t3.start();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code19', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp19">public class ThreadPriority {
+    public static void main(String[] args) {
+        // Lambda threads: each prints its own current priority
+        Thread t1 = new Thread(() -&gt; System.out.println(&quot;Low  Priority: &quot; + Thread.currentThread().getPriority()));
+        Thread t2 = new Thread(() -&gt; System.out.println(&quot;Normal Priority: &quot; + Thread.currentThread().getPriority()));
+        Thread t3 = new Thread(() -&gt; System.out.println(&quot;High Priority: &quot; + Thread.currentThread().getPriority()));
+
+        // Set priorities using Thread constants: MIN=1, NORM=5, MAX=10
+        t1.setPriority(Thread.MIN_PRIORITY);  // Priority = 1
+        t2.setPriority(Thread.NORM_PRIORITY); // Priority = 5
+        t3.setPriority(Thread.MAX_PRIORITY);  // Priority = 10
+
+        t1.start(); t2.start(); t3.start();
+        // Execution order is not guaranteed; priority is a HINT to the scheduler
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp19', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q20">
+  <div class="q-header" onclick="toggle(20)">
+    <span class="q-num">21</span>
+    <span class="q-title">Read Data from a File</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Read data from a text file and display it on the console using Java file I/O.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 File I/O Classes</div><ul class="concept-list"><li>Java file I/O is handled via classes in java.io and java.nio.file packages.</li><li>FileReader reads characters from a file; it opens the file at the given path.</li><li>BufferedReader wraps FileReader, adding a buffer for efficient character-block reading.</li><li>readLine() reads one line at a time and returns null when end-of-file is reached.</li><li>The while loop condition (line = br.readLine()) != null reads and assigns simultaneously.</li><li>FileNotFoundException (subclass of IOException) is thrown if the file does not exist.</li><li>IOException is a checked exception and must be caught or declared with throws.</li><li>The file path can be absolute (C:/data.txt) or relative to the current working directory.</li></ul></div><div class="concept-block"><div class="concept-title">📌 try-with-resources &amp; Resource Management</div><ul class="concept-list"><li>try-with-resources (Java 7+) automatically closes resources implementing AutoCloseable.</li><li>Syntax: try (BufferedReader br = new BufferedReader(new FileReader('f.txt'))) { ... }</li><li>BufferedReader implements AutoCloseable; it is closed automatically after the try block.</li><li>Without closing, the file handle stays open, causing resource leaks.</li><li>Multiple resources can be declared: try (Res1 r1 = ...; Res2 r2 = ...) { ... }</li><li>Resources are closed in reverse order of declaration when the try block ends.</li><li>Before Java 7, files were closed manually in a finally block.</li><li>Files.readAllLines(Path) in java.nio.file is a modern one-liner alternative.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Reading files using BufferedReader and FileReader demonstrates Java's file I/O capabilities, essential for data persistence and configuration management in applications.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code20">import java.io.*;
+public class ReadFile {
+    public static void main(String[] args) {
+        try (BufferedReader br = new BufferedReader(new FileReader(&quot;test.txt&quot;))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                System.out.println(line);
+            }
+        } catch (IOException e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code20', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp20">import java.io.*; // Import all I/O classes
+public class ReadFile {
+    public static void main(String[] args) {
+        // try-with-resources: BufferedReader is auto-closed after the block
+        try (BufferedReader br = new BufferedReader(new FileReader(&quot;test.txt&quot;))) {
+            // FileReader opens the file; BufferedReader adds buffering + readLine()
+            String line;
+            // readLine() returns null at end-of-file
+            while ((line = br.readLine()) != null) {
+                System.out.println(line); // Print each line to console
+            }
+        } catch (IOException e) {
+            // Handles: FileNotFoundException, read errors, etc.
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+        // BufferedReader is automatically closed here (try-with-resources)
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp20', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q21">
+  <div class="q-header" onclick="toggle(21)">
+    <span class="q-num">22</span>
+    <span class="q-title">Write Data to a File</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Create a file and write data into it, checking if the file exists before and after writing.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 FileWriter &amp; File Class</div><ul class="concept-list"><li>FileWriter writes character data to a file; it creates the file if it does not exist.</li><li>By default FileWriter overwrites the file; pass true as second argument for append mode.</li><li>File class represents a file or directory path; it does not open or read the file.</li><li>file.exists() returns true if the file exists at the given path.</li><li>file.getName() returns the file name; file.length() returns file size in bytes.</li><li>file.delete() deletes the file; file.mkdir() creates a directory.</li><li>PrintWriter simplifies text writing with println() support.</li><li>IOException must be handled; it covers write failures, disk full, and permission issues.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Writing &amp; Resource Management</div><ul class="concept-list"><li>FileWriter(file) creates/opens the file; fw.write('text') writes characters to it.</li><li>Always close writers to flush the internal buffer to disk and release the file handle.</li><li>try-with-resources auto-closes FileWriter when the try block ends.</li><li>Unflushed buffers may result in partial writes if the program crashes before close.</li><li>fw.write('line\n') adds a newline; on Windows \r\n is the standard line separator.</li><li>BufferedWriter wraps FileWriter for more efficient large-volume writes.</li><li>PrintWriter(new FileWriter(file)) enables formatted writing with printf().</li><li>After the try-with-resources block, file.exists() returns true confirming the file was created.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Writing to files using FileWriter demonstrates Java's output stream mechanism, critical for logging, data export, and persistent storage in applications.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code21">import java.io.*;
+public class WriteFile {
+    public static void main(String[] args) {
+        File file = new File(&quot;output.txt&quot;);
+        System.out.println(&quot;Exists before: &quot; + file.exists());
+        try (FileWriter fw = new FileWriter(file)) {
+            fw.write(&quot;Hello, Java File I/O!\n&quot;);
+            fw.write(&quot;Writing data to file.&quot;);
+        } catch (IOException e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+        System.out.println(&quot;Exists after: &quot; + file.exists());
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code21', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp21">import java.io.*;
+public class WriteFile {
+    public static void main(String[] args) {
+        File file = new File(&quot;output.txt&quot;); // Create File object (doesn't create actual file)
+        System.out.println(&quot;Exists before: &quot; + file.exists()); // false initially
+
+        // FileWriter creates and opens the file for writing
+        try (FileWriter fw = new FileWriter(file)) {
+            fw.write(&quot;Hello, Java File I/O!\n&quot;); // Write first line with newline
+            fw.write(&quot;Writing data to file.&quot;);    // Write second line
+        } catch (IOException e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+        // After the try block, file is written and closed
+        System.out.println(&quot;Exists after: &quot; + file.exists()); // true now
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp21', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q22">
+  <div class="q-header" onclick="toggle(22)">
+    <span class="q-num">23</span>
+    <span class="q-title">Append Data to a File</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Append new data to an existing file without overwriting its current content.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Append Mode in FileWriter</div><ul class="concept-list"><li>FileWriter(file, true) opens the file in append mode; existing content is preserved.</li><li>Without the true flag, FileWriter truncates the file and starts writing from the beginning.</li><li>Appending is useful for log files where new entries are added over time.</li><li>BufferedWriter wraps FileWriter for efficient buffered character writes.</li><li>BufferedWriter.newLine() adds a platform-specific line separator (\n or \r\n).</li><li>PrintWriter can also be used in append mode: new PrintWriter(new FileWriter(file, true)).</li><li>Files.write() with StandardOpenOption.APPEND is a modern java.nio.file alternative.</li><li>Always verify append mode is used to avoid accidental data loss in production systems.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Buffered Writing &amp; try-with-resources</div><ul class="concept-list"><li>BufferedWriter maintains an internal buffer; data is written to disk when buffer is full or on close.</li><li>try-with-resources ensures both FileWriter and BufferedWriter are closed automatically.</li><li>Multiple resources in try-with-resources: (FileWriter fw = ...; BufferedWriter bw = ...) — closed in reverse.</li><li>bw.write('text') writes to the buffer; bw.newLine() adds a newline.</li><li>bw.flush() forces the buffer contents to be written to disk immediately.</li><li>Using BufferedWriter is faster than writing character-by-character with FileWriter alone.</li><li>Closing a BufferedWriter automatically flushes the buffer before closing.</li><li>Closing and reopening a file in append mode is safe and consistent across multiple program runs.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">File appending using FileWriter in append mode is essential for incremental data storage such as logging and audit trails, preserving previously written content.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code22">import java.io.*;
+public class AppendFile {
+    public static void main(String[] args) {
+        try (FileWriter fw = new FileWriter(&quot;output.txt&quot;, true);
+             BufferedWriter bw = new BufferedWriter(fw)) {
+            bw.newLine();
+            bw.write(&quot;Appended line 1&quot;);
+            bw.newLine();
+            bw.write(&quot;Appended line 2&quot;);
+            System.out.println(&quot;Data appended successfully.&quot;);
+        } catch (IOException e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code22', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp22">import java.io.*;
+public class AppendFile {
+    public static void main(String[] args) {
+        // FileWriter second arg 'true' = APPEND mode (don't overwrite)
+        // BufferedWriter wraps FileWriter for efficient buffered writing
+        try (FileWriter fw = new FileWriter(&quot;output.txt&quot;, true);
+             BufferedWriter bw = new BufferedWriter(fw)) {
+
+            bw.newLine();             // Add a blank line before appended content
+            bw.write(&quot;Appended line 1&quot;); // Write text
+            bw.newLine();             // Line break
+            bw.write(&quot;Appended line 2&quot;);
+
+            System.out.println(&quot;Data appended successfully.&quot;);
+        } catch (IOException e) {
+            // Handles disk errors, file permission issues, etc.
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+        // Streams auto-closed; buffer flushed to disk
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp22', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q23">
+  <div class="q-header" onclick="toggle(23)">
+    <span class="q-num">24</span>
+    <span class="q-title">Simple Client-Server Communication</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Create a simple client-server where the client sends a message and the server displays it.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Java Socket Programming</div><ul class="concept-list"><li>Java networking uses java.net package; Socket (client) and ServerSocket (server) are core classes.</li><li>ServerSocket(port) creates a server listening on the specified port number.</li><li>accept() is a blocking call — it waits until a client connects, then returns a Socket.</li><li>Socket('localhost', port) creates a client connection to the server at the given host and port.</li><li>A port number (e.g., 5000) must match on both client and server to establish connection.</li><li>Ports 0–1023 are well-known (HTTP=80, HTTPS=443); use 1024+ for custom applications.</li><li>Server must start before the client; otherwise the client gets ConnectException.</li><li>In practice, the server runs accept() in a loop to handle multiple clients one by one.</li></ul></div><div class="concept-block"><div class="concept-title">📌 Streams over Sockets</div><ul class="concept-list"><li>Socket.getInputStream() and getOutputStream() provide byte streams over the connection.</li><li>BufferedReader wraps InputStreamReader(socket.getInputStream()) for line-by-line reading.</li><li>PrintWriter wraps socket.getOutputStream() for convenient text writing with println().</li><li>auto-flush = true in PrintWriter ensures data is sent immediately after each println().</li><li>readLine() blocks until a line is received or the connection is closed.</li><li>ss.close() and s.close() release socket resources; always close in finally or try-with-resources.</li><li>TCP (used by Socket) guarantees reliable, ordered delivery of data.</li><li>UDP (DatagramSocket) is faster but does not guarantee delivery or order.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">This basic client-server program demonstrates Java socket programming fundamentals, the foundation for network applications, web services, and distributed systems.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code23">// SERVER — Save as Server.java
+import java.net.*;
+import java.io.*;
+public class Server {
+    public static void main(String[] args) throws Exception {
+        ServerSocket ss = new ServerSocket(5000);
+        System.out.println(&quot;Server waiting...&quot;);
+        Socket s = ss.accept();
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+        System.out.println(&quot;Client says: &quot; + in.readLine());
+        ss.close();
+    }
+}
+
+// CLIENT — Save as Client.java
+import java.net.*;
+import java.io.*;
+public class Client {
+    public static void main(String[] args) throws Exception {
+        Socket s = new Socket(&quot;localhost&quot;, 5000);
+        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+        out.println(&quot;Hello from Client!&quot;);
+        s.close();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code23', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Correct server-before-client flow</li><li>Proper use of BufferedReader and PrintWriter</li><li>auto-flush enabled on PrintWriter</li><li>Clean minimal code</li></ul><div class="rv-issue">❗ Two public Classes — MUST Be in Separate Files</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Both Server and Client are declared public. Java requires each public class to be in its own .java file. You CANNOT put both in one file.</p><div class="rv-fix">✅ Fix: Save as Two Separate Files</div><div class="rv-code">// File 1: Server.java
+public class Server { ... }
+
+// File 2: Client.java
+public class Client { ... }
+
+// Run:
+// Terminal 1: java Server
+// Terminal 2: java Client</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp23">// ===== SERVER =====
+import java.net.*;
+import java.io.*;
+public class Server {
+    public static void main(String[] args) throws Exception {
+        // ServerSocket listens on port 5000 for incoming client connections
+        ServerSocket ss = new ServerSocket(5000);
+        System.out.println(&quot;Server waiting...&quot;);
+
+        // accept() BLOCKS until a client connects; returns a Socket
+        Socket s = ss.accept();
+
+        // Wrap socket's input stream in BufferedReader for readLine()
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+        System.out.println(&quot;Client says: &quot; + in.readLine()); // Read client's message
+
+        ss.close(); // Close server socket
+    }
+}
+
+// ===== CLIENT (run after Server) =====
+import java.net.*;
+import java.io.*;
+public class Client {
+    public static void main(String[] args) throws Exception {
+        // Connect to server at localhost:5000
+        Socket s = new Socket(&quot;localhost&quot;, 5000);
+
+        // PrintWriter sends text; true = auto-flush after each println
+        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+        out.println(&quot;Hello from Client!&quot;); // Send message to server
+
+        s.close(); // Close connection
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp23', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div><div class="q-item" id="q24">
+  <div class="q-header" onclick="toggle(24)">
+    <span class="q-num">25</span>
+    <span class="q-title">Client Request &amp; Server Response</span>
+    <span class="q-arrow">&#9654;</span>
+  </div>
+  <div class="q-body">
+    <div class="section">
+      <div class="section-label aim">&#127919; Aim</div>
+      <div class="aim-text">Client sends a request and the server responds with a predefined message over a socket connection.</div>
+    </div>
+    <div class="section">
+      <div class="section-label theory">&#128218; Theory</div>
+      <div class="section-label concepts" style="margin-top:10px;">&#128204; Key Concepts Used in This Program</div>
+      <div class="concept-block"><div class="concept-title">📌 Bi-directional Socket Communication</div><ul class="concept-list"><li>Two-way socket communication requires both sides to have input AND output streams open.</li><li>The server reads the client's request using BufferedReader on the socket's InputStream.</li><li>The server writes its response using PrintWriter on the socket's OutputStream.</li><li>The client similarly reads the server's response via its own BufferedReader.</li><li>Sockets are full-duplex: data can flow in both directions simultaneously.</li><li>Protocol agreement (who sends first) must be established to avoid deadlock.</li><li>This bi-directional pattern is the basis for HTTP, FTP, and custom application protocols.</li><li>For HTTP: the client sends a request first; the server always responds — this is the protocol.</li></ul></div><div class="concept-block"><div class="concept-title">📌 auto-flush &amp; Stream Ordering</div><ul class="concept-list"><li>auto-flush = true in PrintWriter ensures data is sent immediately after println().</li><li>Without auto-flush, data may remain buffered and never reach the other side.</li><li>The order of operations matters: sender writes → receiver reads; never both wait simultaneously.</li><li>Deadlock occurs if both sides call readLine() simultaneously with no sender — plan message flow.</li><li>PrintWriter.println() sends the string followed by a newline; readLine() reads up to that newline.</li><li>BufferedReader.readLine() blocks until a newline is received or the connection closes.</li><li>Closing a socket closes both its input and output streams automatically.</li><li>For long-running servers, accept() should loop and handle each client in a new thread.</li></ul></div>
+    </div>
+    <div class="section">
+      <div class="section-label conclusion">&#9989; Conclusion</div>
+      <div class="conclusion-text">Bi-directional client-server communication over sockets forms the basis of all networked applications, demonstrating full-duplex data exchange using Java's socket I/O streams.</div>
+    </div>
+    <div class="section">
+      <div class="section-label code">&#128187; Code</div>
+      <div class="code-wrap">
+        <pre id="code24">// SERVER — Save as Server2.java
+import java.net.*;
+import java.io.*;
+public class Server2 {
+    public static void main(String[] args) throws Exception {
+        ServerSocket ss = new ServerSocket(6000);
+        Socket s = ss.accept();
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+        String request = in.readLine();
+        System.out.println(&quot;Request: &quot; + request);
+        out.println(&quot;Response: Hello, Client!&quot;);
+        ss.close();
+    }
+}
+
+// CLIENT — Save as Client2.java
+import java.net.*;
+import java.io.*;
+public class Client2 {
+    public static void main(String[] args) throws Exception {
+        Socket s = new Socket(&quot;localhost&quot;, 6000);
+        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+        out.println(&quot;Hello Server!&quot;);
+        System.out.println(in.readLine());
+        s.close();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('code24', this)">Copy</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label review">&#128270; Code Review</div>
+      <div class="review-box"><div class="rv-strength">✔ Strengths:</div><ul class="ok"><li>Correct bi-directional stream setup</li><li>auto-flush enabled on both sides</li><li>Proper protocol (client sends first, server responds)</li><li>Clean and readable code</li></ul><div class="rv-issue">❗ Two public Classes — MUST Be in Separate Files</div><p style="font-size:12.5px;color:var(--text);margin:4px 0">Both Server2 and Client2 are declared public. Java requires each public class to be in its own .java file.</p><div class="rv-fix">✅ Fix: Save as Two Separate Files</div><div class="rv-code">// File 1: Server2.java
+public class Server2 { ... }
+
+// File 2: Client2.java
+public class Client2 { ... }
+
+// Run in order:
+// Terminal 1: java Server2
+// Terminal 2: java Client2</div></div>
+    </div>
+    <div class="section">
+      <div class="section-label explain">&#129513; Code Explanation</div>
+      <div class="code-wrap">
+        <pre id="exp24">// ===== SERVER (Two-Way) =====
+import java.net.*;
+import java.io.*;
+public class Server2 {
+    public static void main(String[] args) throws Exception {
+        ServerSocket ss = new ServerSocket(6000); // Listen on port 6000
+        Socket s = ss.accept(); // Wait for client
+
+        // Input stream: read client's request
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+        // Output stream: send response to client
+        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+
+        String request = in.readLine(); // Read request from client
+        System.out.println(&quot;Request: &quot; + request);
+        out.println(&quot;Response: Hello, Client!&quot;); // Send response back
+
+        ss.close();
+    }
+}
+
+// ===== CLIENT (Two-Way) =====
+import java.net.*;
+import java.io.*;
+public class Client2 {
+    public static void main(String[] args) throws Exception {
+        Socket s = new Socket(&quot;localhost&quot;, 6000); // Connect to server
+
+        // Output stream: send request to server
+        PrintWriter out = new PrintWriter(s.getOutputStream(), true);
+        // Input stream: receive server's response
+        BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream()));
+
+        out.println(&quot;Hello Server!&quot;);  // Send request
+        System.out.println(in.readLine()); // Print server's response
+
+        s.close();
+    }
+}</pre>
+        <button class="copy-btn" onclick="copyCode('exp24', this)">Copy</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+</main>
+
+<script>
+// Build sidebar links
+const sidebarList = document.getElementById('sidebarList');
+const questionList = document.getElementById('questionList');
+const titles = document.querySelectorAll('.q-title');
+titles.forEach((t, idx) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<a href="#" onclick="scrollToQ(${idx});return false;">${idx+1}. ${t.textContent}</a>`;
+  sidebarList.appendChild(li);
+});
+
+function toggle(idx) {
+  const item = document.getElementById('q' + idx);
+  const wasActive = item.classList.contains('active');
+  document.querySelectorAll('.q-item.active').forEach(el => el.classList.remove('active'));
+  if (!wasActive) item.classList.add('active');
+}
+
+function copyCode(id, btn) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function filterQuestions(val) {
+  const q = val.toLowerCase();
+  let count = 0;
+  document.querySelectorAll('.q-item').forEach((item, idx) => {
+    const title = item.querySelector('.q-title').textContent.toLowerCase();
+    const match = title.includes(q) || String(idx + 1) === val.trim();
+    item.classList.toggle('hidden', !match);
+    if (match) count++;
+  });
+  document.getElementById('qCount').textContent = count + ' question' + (count !== 1 ? 's' : '');
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').style.display = 'block';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').style.display = 'none';
+}
+function scrollToQ(idx) {
+  closeSidebar();
+  const el = document.getElementById('q' + idx);
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    if (!el.classList.contains('active')) toggle(idx);
+  }, 300);
+}
+
+function downloadAll() {
+  const items = document.querySelectorAll('.q-item');
+  let text = 'JAVA PRACTICE ASSIGNMENTS\n' + '='.repeat(40) + '\n\n';
+  items.forEach((item, i) => {
+    const title = item.querySelector('.q-title').textContent;
+    const aim = item.querySelector('.aim-text')?.textContent || '';
+    const conc = item.querySelector('.conclusion-text')?.textContent || '';
+    const codes = item.querySelectorAll('pre');
+    text += `Q${i+1}. ${title}\n${'─'.repeat(50)}\n`;
+    text += `AIM:\n${aim}\n\n`;
+    text += `CONCLUSION:\n${conc}\n\n`;
+    if (codes[0]) text += `CODE:\n${codes[0].innerText}\n\n`;
+    if (codes[1]) text += `CODE EXPLANATION:\n${codes[1].innerText}\n\n`;
+    text += '='.repeat(40) + '\n\n';
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  a.download = 'Java_Practice_Assignments.txt';
+  a.click();
+}
+</script>
+</body>
+</html>
